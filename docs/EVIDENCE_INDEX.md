@@ -15,7 +15,7 @@ GDS captures and the ODB-derived incomplete C floorplan are documented in
 ## Configuration C placement root-cause audit
 
 - [Full diagnostic report](../results/processed/config-c-root-cause-audit.md)
-- [Archived self-contained review pack](../archive/historical-planning/config-c-engineering-review-pack.md)
+- Archived self-contained review pack (removed in the December 2026 repo trim; in git history)
 - [Checkpoint/domain capacity table](../results/processed/config-c-stage-capacity.csv)
 - [Detailed-placement named-cell sample table](../results/processed/config-c-violation-samples.csv)
 

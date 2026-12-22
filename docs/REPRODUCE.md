@@ -87,3 +87,10 @@ GDS/open-deck DRC/LVS invocations are included in
 
 Do not run C or portfolio D from these instructions. C's single fixed-core
 recovery budget is exhausted; D was blocked by C and remains unimplemented.
+
+Simulation replay (22 Dec 2026): with a clean from-rtl-to-pixels
+checkout at the pinned commit `ad35514` (with its `.venv`), the
+config A, B and C simulation scripts
+(`scripts/run_config_{a,b,c}_sim.sh <checkout>`) all pass:
+A frame/streaming, B frame/streaming/clock-gate, and C PMU tests.
+This is simulation only; the physical C/D status above is unchanged.
