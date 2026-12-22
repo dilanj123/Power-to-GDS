@@ -12,6 +12,8 @@ The input is a 24-bit RGB ready/valid stream. `s_tuser` marks start of frame and
 
 An APB-style register block controls run enable, threshold and bypass, reports processing/drain/error state, and counts completed frames. The principal RTL stages are `rgb_to_gray`, `line_buffer`, `window_3x3`, `sobel_compact`, `magnitude_clamp`, `threshold_stage`, `output_control`, and `apb_regs`.
 
+Blue = datapath, orange = control, green = memory/state, purple = output, grey = external.
+
 ```mermaid
 flowchart LR
     IN["RGB888 stream<br/>SOF and EOL"] --> GRAY["RGB to grayscale"]
@@ -32,6 +34,15 @@ flowchart LR
     OC["Output and drain control"] -.-> ARITH
     APB["APB registers"] -.-> THR
     APB -. "Run enable" .-> IN
+    classDef data fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef ctrl fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    classDef mem fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef out fill:#f3e8ff,stroke:#9333ea,color:#581c87
+    classDef ext fill:#f3f4f6,stroke:#6b7280,color:#111827
+    class IN,OUT ext
+    class GRAY,WIN,SOBEL,MAG,THR data
+    class LB,ARITH,EL mem
+    class PC,OC,APB ctrl
 ```
 
 The control blocks and datapath stages are in the imported top; the diagram summarizes those connections and does not imply additional hardware.
