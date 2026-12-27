@@ -7,6 +7,7 @@ raw_dir="${2:-$repo_root/results/raw/phase1-config-a/sim}"
 expected_commit="ad35514c990f6e1c9eb9fa18aee9d906f9df7721"
 actual_commit="$(git -C "$source_tree" rev-parse HEAD)"
 [[ "$actual_commit" == "$expected_commit" ]] || { echo "source commit mismatch: $actual_commit" >&2; exit 2; }
+[[ -z "$(git -C "$source_tree" status --porcelain=v1)" ]] || { echo "source checkout is not clean" >&2; exit 2; }
 
 while read -r expected file; do
   [[ -n "$expected" ]] || continue

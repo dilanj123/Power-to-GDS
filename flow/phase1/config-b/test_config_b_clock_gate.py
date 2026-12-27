@@ -171,4 +171,41 @@ async def frame_drain_idle_gate_wake_and_reference(d):
     await Timer(1, unit="ns")
     assert int(d.sleep_ack.value) == 1, "idle sleep request did not gate the clock"
     d.sleep_req.value = 0
+
+    # APB while sleeping must be rejected, not silently dropped with
+    # pready=1/pslverr=0 while the core clock is gated.
+    d.psel.value = 1
+    d.penable.value = 1
+    d.pwrite.value = 1
+    d.paddr.value = 0x04
+    d.pwdata.value = 7
+    await Timer(1, unit="ns")
+    assert int(d.pready.value) == 1 and int(d.pslverr.value) == 1, \
+        "APB write while sleeping was not rejected"
+    d.psel.value = 0
+    d.penable.value = 0
+    d.pwrite.value = 0
+
+    # Reset while sleeping must reach the gated core: frame count clears
+    # and run-enable drops, so a fresh APB setup is required afterwards.
+    d.rst.value = 1
+    await RisingEdge(d.clk)
+    await RisingEdge(d.clk)
+    d.rst.value = 0
+    await Timer(1, unit="ns")
+    assert int(d.sleep_ack.value) == 0, "reset did not clear sleep state"
+    d.psel.value = 1
+    d.penable.value = 0
+    d.pwrite.value = 0
+    d.paddr.value = 0x0C
+    await RisingEdge(d.clk)
+    d.penable.value = 1
+    await Timer(1, unit="ns")
+    assert int(d.prdata.value) == 0, "reset while sleeping did not reach core"
+    await RisingEdge(d.clk)
+    d.psel.value = 0
+    d.penable.value = 0
+    await apb_write(d, 0x00, 1)
+    await apb_write(d, 0x04, 128)
+    await send_frame(d, frame)
     gate_checker.cancel()

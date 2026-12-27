@@ -68,11 +68,22 @@ module config_b_top (
     // Test mode therefore bypasses the sleep state in its enable equation.
     OPENROAD_CLKGATE u_func_clk_gate (
         .CK  (clk),
-        .E   (!sleeping_q || wake_req || test_mode),
+        .E   (rst || !sleeping_q || wake_req || test_mode),
         .GCK (func_clk)
     );
 
     assign sleep_ack = sleeping_q;
+
+    // APB accesses while the functional clock is gated cannot reach the
+    // core; reject them with an error instead of pready=1/pslverr=0 and a
+    // silently dropped write (config C already does this).
+    logic apb_reject;
+    logic [31:0] core_prdata;
+    logic core_pready, core_pslverr;
+    assign apb_reject = sleeping_q && !test_mode;
+    assign prdata  = apb_reject ? 32'b0 : core_prdata;
+    assign pready  = apb_reject ? 1'b1 : core_pready;
+    assign pslverr = apb_reject ? 1'b1 : core_pslverr;
 
     always_ff @(posedge clk) begin
         if (rst) begin
@@ -140,7 +151,8 @@ module config_b_top (
         .s_tuser(s_tuser), .s_tlast(s_tlast),
         .m_tdata(m_tdata), .m_tvalid(m_tvalid), .m_tready(m_tready),
         .m_tuser(m_tuser), .m_tlast(m_tlast),
-        .psel(psel), .penable(penable), .pwrite(pwrite), .paddr(paddr),
-        .pwdata(pwdata), .prdata(prdata), .pready(pready), .pslverr(pslverr)
+        .psel(psel && !apb_reject), .penable(penable && !apb_reject),
+        .pwrite(pwrite), .paddr(paddr), .pwdata(pwdata),
+        .prdata(core_prdata), .pready(core_pready), .pslverr(core_pslverr)
     );
 endmodule

@@ -21,5 +21,6 @@ docker run --rm --platform linux/arm64 \
   "$image" bash -lc '
     set -euo pipefail
     yosys=/OpenROAD-flow-scripts/tools/install/yosys/bin/yosys
+    mkdir -p /ptg/results/raw/phase1-config-c/formal
     "$yosys" -Q -p "read_verilog -formal -sv /ptg/flow/phase1/config-c/config_c_pmu.sv /ptg/formal/phase1/config-c/config_c_pmu_formal.sv; prep -top config_c_pmu_formal -flatten; async2sync; opt; sat -seq 22 -set-init-zero -set-at 1 rst 1 -set-at 2 rst 0 -set functional_quiescent 1 -set-at 6 quiesce_req 1 -set-at 10 wake_req 1 -set-at 22 power_state 0 -dump_vcd /ptg/results/raw/phase1-config-c/formal/sleep-wake-cover.vcd -show power_state,rst,quiesce_req,functional_quiescent,wake_req,func_clk_en,func_rst,iso_en_n,power_off_intent"'
   2>&1 | tee "$raw_dir/sleep-wake-cover.log"

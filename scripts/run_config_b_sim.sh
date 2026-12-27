@@ -25,6 +25,10 @@ while read -r expected file; do
   }
 done < <(awk '{print $1, $2}' "$repo_root/rtl/imported/from-rtl-to-pixels-ad35514/SHA256SUMS")
 
+(cd "$repo_root/rtl/imported/from-rtl-to-pixels-ad35514" && shasum -a 256 -c SHA256SUMS >/dev/null) || {
+  echo "imported RTL does not match SHA256SUMS" >&2
+  exit 2
+}
 command -v verilator >/dev/null
 command -v make >/dev/null
 test -x "$source_tree/.venv/bin/cocotb-config"

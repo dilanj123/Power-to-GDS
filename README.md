@@ -111,6 +111,7 @@ Follow [docs/REPRODUCE.md](docs/REPRODUCE.md) for the immutable source identity,
 
 ## Limitations
 
+- Configuration B's wrapper gained reset-while-sleeping and APB-reject-while-sleeping logic after the archived physical runs; B physical numbers are historical for current RTL until rerun.
 - The 10.30 ns implementation target is not timing-clean; A/B are accepted at 12.00 ns mission STA.
 - Power reports are vectorless estimates with unannotated activity. No activity-based power reduction is demonstrated.
 - Physical power switching is unavailable in the selected SKY130HD platform; C power-off is logical intent.
