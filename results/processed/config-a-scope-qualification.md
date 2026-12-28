@@ -61,9 +61,8 @@ passed. This is functional parameter qualification, not PMU verification.
 Twelve required RTL modules are copied byte-for-byte under
 `rtl/imported/from-rtl-to-pixels-ad35514/`; per-file SHA-256 values are in
 `SHA256SUMS`. Provenance and the upstream copyright notice are recorded in
-`PROVENANCE.md`. The source repository grants no general redistribution
-license; this project import is owner-authorized and must not be described as
-open-source licensed.
+`PROVENANCE.md`. This project import is owner-authorized; the source
+repository and this repository are now MIT-licensed (see `LICENSE`).
 
 Configuration A uses a project-owned parameter-only wrapper. No algorithm,
 source RTL, PDK, library, or tool changes are made by this scope decision.
